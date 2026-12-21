@@ -55,14 +55,19 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .land-h1 {
   margin-top: 22px;
   font-family: 'Space Grotesk', Inter, sans-serif;
-  font-size: clamp(44px, 7.4vw, 96px);
-  line-height: 0.95;
+  font-size: clamp(38px, 5.4vw, 72px);
+  line-height: 1.02;
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
+  /* The text is painted by the gradient below (background-clip: text), so anything
+     outside this box would vanish: room for descenders and the italic overhang. */
+  padding: 0 0.12em 0.12em 0;
 }
-.land-h1-line { display: block; width: max-content; max-width: 100%; }
-.land-h1-line:nth-child(2) { margin-left: 0.9em; }
-.land-h1-line:nth-child(3) { margin-left: 1.8em; }
+/* Lines wrap inside the column instead of running past it; the step is padding, so it
+   stays inside the painted box. */
+.land-h1-line { display: block; }
+.land-h1-line:nth-child(2) { padding-left: 0.7em; }
+.land-h1-line:nth-child(3) { padding-left: 1.4em; }
 .land-h1-accent { font-style: italic; }
 .land-lead {
   margin: 28px 0 0 1.8rem;
@@ -219,8 +224,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
   .land-grid { grid-template-columns: 1fr; }
   .land-kicker { margin-left: 0; }
   .land-lead, .land-ctas, .land-dl-note { margin-left: 0; }
-  .land-h1-line:nth-child(2) { margin-left: 0.5em; }
-  .land-h1-line:nth-child(3) { margin-left: 1em; }
+  .land-h1-line:nth-child(2) { padding-left: 0.5em; }
+  .land-h1-line:nth-child(3) { padding-left: 1em; }
   .logo-slider { --item: 215px; }
   .logo-slider__logo { font-size: 13.5px; gap: 8px; }
   .logo-slider__logo svg { width: 18px; height: 18px; }
@@ -750,6 +755,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .land-lead { color: color-mix(in srgb, var(--text) 72%, var(--bg)); }
 .land-owner { color: var(--text); font-weight: 600; }
 .land-gh-arrow svg { width: 14px; height: 14px; display: block; }
+.land-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; }
 /* Extra illustration parts for the feature cards */
 .ill-big { font: 700 34px var(--display); letter-spacing: -0.03em; fill: #16291f; }
 .ill-tick { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
