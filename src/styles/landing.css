@@ -45,7 +45,25 @@
 .ld-cta { padding: clamp(32px, 4vw, 52px) 0; background: var(--surface); border-top: 1px solid var(--border); }
 .ld-footer { padding: 18px 0 28px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
 
+/* Tablet: steps stay in a row until the screen is narrow. */
+@media (max-width: 1024px) {
+  .ld-in { padding: 0 20px; }
+  .ld-steps, .ld-two { gap: 16px; }
+  .ld-step, .ld-col { padding: 16px; }
+}
 @media (max-width: 860px) {
   .ld-hero-grid, .ld-two { grid-template-columns: minmax(0, 1fr); }
   .ld-steps { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phone */
+@media (max-width: 640px) {
+  .ld-in { padding: 0 12px; }
+  .ld-lede { font-size: 16px; }
+  .ld-sub { font-size: 15px; }
+  .ld-preview { padding: 16px; }
+  .ld-hero .btn-lg, .ld-cta .btn-lg { width: 100%; }
+}
+/* The header button would crowd the brand on small phones; the hero has the same link. */
+@media (max-width: 400px) {
+  .topbar .btn-sm { display: none; }
 }

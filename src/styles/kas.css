@@ -86,14 +86,38 @@
 .kt-inline { display: flex; gap: 6px; justify-content: flex-end; }
 .kt-inline input { width: 9em; min-height: 34px; padding: 4px 8px; text-align: right; font-size: 14px; }
 
+/* Tablet */
+@media (max-width: 1024px) {
+  .kt-wrap { padding: 24px 20px 64px; }
+  .grid-2, .grid-3, .grid-cols, .stack-gap { gap: 16px; }
+}
 @media (max-width: 860px) {
   .grid-2, .grid-cols { grid-template-columns: minmax(0, 1fr); }
+  .kt-head { align-items: flex-start; }
 }
+/* Phone */
 @media (max-width: 640px) {
+  .kt-wrap { padding: 18px 12px 56px; }
+  .kt-section { padding-top: 18px; }
+  .panel { padding: 14px; }
+  .grid-2, .grid-3, .grid-cols, .stack-gap { gap: 12px; }
   .grid-3, .kt-form { grid-template-columns: minmax(0, 1fr); }
-  .kt-card { grid-template-columns: minmax(0, 1fr); }
+  .kt-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .kt-head > .grid { justify-items: stretch; }
+  #roles { display: flex; }
+  #roles button { flex: 1; }
+  .kt-head .btn { width: 100%; }
+  .kt-figs { gap: 10px; }
+  .kt-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .kt-thumb { width: 100%; height: 140px; }
-  .kt-item { grid-template-columns: 4.2em minmax(0, 1fr) auto; }
+  .kt-item { grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 4px 8px; }
+  .kt-form .btn-primary { width: 100%; }
+}
+@media (max-width: 380px) {
+  .kt-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .kt-item .kt-date { grid-column: 1 / -1; }
+  .kt-dl { grid-template-columns: minmax(0, 1fr); }
+  .kt-dl dd { margin-bottom: 4px; }
 }
 /* Tables become label/value rows on a phone. */
 @media (max-width: 600px) {

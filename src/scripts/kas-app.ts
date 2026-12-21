@@ -12,6 +12,8 @@ import { bindVerify, renderVerify } from './views/verify';
 
 const UI_KEY = 'kas-terbuka:ui';
 const TABS = ['ringkasan', 'input', 'verifikasi', 'rab'] as const;
+/** Tabs only panitia and bendahara see. */
+const STAFF_TABS = ['input', 'verifikasi'] as const;
 
 /* ------------------------------------------------------------------ */
 /* Rendering                                                           */
@@ -52,6 +54,9 @@ function renderHead() {
   const badge = $('#badge');
   badge.hidden = !n || app.view < 1;
   badge.textContent = String(n);
+  // Anggota neither record nor verify: hide those tabs from them.
+  for (const t of STAFF_TABS) $(`[data-tab="${t}"]`).hidden = app.view < 1;
+  showTab();
 }
 
 /* ------------------------------------------------------------------ */
@@ -60,7 +65,9 @@ function renderHead() {
 
 function showTab() {
   const h = location.hash.slice(1);
-  const tab = (TABS as readonly string[]).includes(h) ? h : 'ringkasan';
+  const allowed =
+    (TABS as readonly string[]).includes(h) && !((STAFF_TABS as readonly string[]).includes(h) && app.store && app.view < 1);
+  const tab = allowed ? h : 'ringkasan';
   for (const t of TABS) $(`#v-${t}`).hidden = t !== tab;
   for (const a of $$<HTMLAnchorElement>('[data-tab]')) a.setAttribute('aria-selected', String(a.dataset.tab === tab));
 }

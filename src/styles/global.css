@@ -242,6 +242,43 @@ input[type="file"].text-input { padding: 7px; border-style: dashed; font-size: 1
   box-shadow: var(--shadow);
 }
 
+/* ------------------------------------------------------------------ */
+/* Tablet and phone                                                    */
+/* ------------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .tab { padding: 10px 12px; }
+}
+@media (max-width: 640px) {
+  body.app { font-size: 14.5px; }
+  .topbar-in { gap: 8px; padding: 0 12px; }
+  .tab { gap: 6px; padding: 10px 10px; font-size: 13.5px; }
+  .seg button { padding: 4px 10px; }
+  .toast { bottom: 16px; }
+}
+@media (max-width: 380px) {
+  .brand-name { font-size: 15px; }
+  .brand-lg .brand-name { font-size: 16px; }
+  .tab svg { display: none; }
+}
+
+/* Too narrow to use: show only the notice (components/TooSmall.astro). */
+.too-small { display: none; }
+@media (max-width: 299px) {
+  body.app > :not(.too-small) { display: none !important; }
+  .too-small {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    min-height: 100vh;
+    padding: 20px;
+    text-align: center;
+  }
+  .too-small svg { width: 40px; height: 40px; color: var(--accent); }
+  .too-small-title { margin: 6px 0 0; font-size: 18px; font-weight: 700; }
+  .too-small-sub { margin: 0; font-size: 13px; color: var(--muted); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
