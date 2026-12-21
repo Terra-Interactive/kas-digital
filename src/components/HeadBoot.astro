@@ -1,0 +1,36 @@
+---
+// Fonts ship with the site (no Google Fonts request), so it looks the same offline.
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-800.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Text for search inside Claude (claude:search). */
+  search?: string;
+}
+const {
+  title,
+  description = 'Kas Terbuka: pencatatan kas bertingkat untuk himpunan mahasiswa. Panitia mencatat transaksi, bendahara memeriksa buktinya, anggota melihat ringkasannya.',
+  search,
+} = Astro.props;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+{search && <meta name="claude:search" content={search} />}
+<meta name="description" content={description} />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#b22c2c" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kas Terbuka" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content="id_ID" />
+<!-- Theme before the first paint (a file, not inline code). -->
+<script is:inline src="/boot.js"></script>

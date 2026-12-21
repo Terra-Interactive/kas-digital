@@ -1,0 +1,258 @@
+---
+import '../styles/global.css';
+import '../styles/kas.css';
+import HeadBoot from '../components/HeadBoot.astro';
+import Brand from '../components/Brand.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+
+const I = {
+  summary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></svg>',
+  input: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M12 11v6M9 14h6"/></svg>',
+  verify: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  rab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>',
+};
+---
+
+<html lang="id">
+  <head>
+    <HeadBoot
+      title="Kas Terbuka"
+      search="Kas Terbuka adalah aplikasi buku kas untuk himpunan mahasiswa: panitia mencatat transaksi beserta foto nota, bendahara menyetujui atau menolak, dan anggota melihat ringkasan saldo tanpa nama pembayar. Ada tabel RAB dibandingkan realisasi yang menandai pos yang melewati anggaran dengan warna merah. Tampilannya bersih dengan kartu putih, latar abu-abu, dan aksen merah, seperti aplikasi pembukuan atau laporan keuangan organisasi."
+    />
+  </head>
+  <body class="app min-h-screen">
+    <header class="topbar sticky top-0 z-10">
+      <div class="topbar-in">
+        <a href="/" class="home-link" title="Tentang Kas Terbuka"><Brand /></a>
+        <div class="ml-auto flex items-center gap-2">
+          <ThemeSwitch />
+        </div>
+      </div>
+    </header>
+
+    <main class="kt-wrap">
+      <div class="kt-head">
+        <div class="min-w-0">
+          <p class="text-muted text-sm m-0">Program kerja</p>
+          <h1 class="kt-h1" id="pk-nama">Memuat…</h1>
+          <p class="text-muted text-sm m-0" id="pk-periode"></p>
+        </div>
+        <div class="grid gap-1 justify-items-start">
+          <span class="text-muted text-sm" id="roles-label">Lihat sebagai</span>
+          <div class="seg" id="roles" role="group" aria-labelledby="roles-label">
+            <button type="button" data-r="0">Anggota</button>
+            <button type="button" data-r="1">Panitia</button>
+            <button type="button" data-r="2">Bendahara</button>
+          </div>
+          <span class="text-muted text-xs" id="rolehint"></span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Halaman">
+        <a class="tab" href="#ringkasan" data-tab="ringkasan" aria-selected="true"><span set:html={I.summary} />Ringkasan anggota</a>
+        <a class="tab" href="#input" data-tab="input" aria-selected="false"><span set:html={I.input} />Input panitia</a>
+        <a class="tab" href="#verifikasi" data-tab="verifikasi" aria-selected="false"><span set:html={I.verify} />Verifikasi bendahara <span class="pill pill-alert" id="badge" hidden></span></a>
+        <a class="tab" href="#rab" data-tab="rab" aria-selected="false"><span set:html={I.rab} />RAB vs realisasi</a>
+      </nav>
+      <p class="kt-note" id="modenote">Menghubungkan ke buku kas…</p>
+
+      <!-- Ringkasan anggota -->
+      <section id="v-ringkasan" class="kt-section stack-gap">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="kt-saldo"><small>Saldo kas saat ini</small><p class="kt-big" id="s-saldo">Rp 0</p></div>
+            <div class="kt-figs">
+              <div class="kt-fig"><small>Total pemasukan</small><strong id="s-in">Rp 0</strong></div>
+              <div class="kt-fig"><small>Total pengeluaran</small><strong id="s-out">Rp 0</strong></div>
+              <div class="kt-fig"><small>Anggaran (RAB)</small><strong id="s-rab">Rp 0</strong></div>
+              <div class="kt-fig"><small>Sisa anggaran</small><strong id="s-sisa">Rp 0</strong></div>
+            </div>
+            <p class="kt-privacy">Hanya angka yang sudah diverifikasi bendahara. Nama pembayar, keringanan iuran, dan rincian pribadi tidak ditampilkan.</p>
+          </div>
+          <div class="panel">
+            <h2 class="kt-h3">Serapan anggaran per pos</h2>
+            <div id="s-bars"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel kt-kpi"><div class="n" id="k-pakai">0%</div><p>Anggaran terpakai dari total RAB.</p></div>
+          <div class="panel kt-kpi"><div class="n" id="k-nota">—</div><p>Transaksi terverifikasi yang punya nota. Targetnya 100% sebelum LPJ.</p></div>
+          <div class="panel kt-kpi"><div class="n" id="k-over">0</div><p id="k-overp">Pos yang melewati RAB.</p></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2 class="kt-h3">Pemasukan per sumber</h2>
+            <div id="s-src"></div>
+            <p class="kt-sub" style="margin:10px 0 0">Dana alumni, kakak tingkat, dan subsidi ormawa dicatat sebagai sumber tersendiri supaya alurnya jelas.</p>
+          </div>
+          <div class="panel">
+            <h2 class="kt-h3">Transaksi terverifikasi</h2>
+            <ul class="kt-list" id="s-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Input panitia -->
+      <section id="v-input" class="kt-section" hidden>
+        <div id="input-lock" class="panel kt-lock" hidden>
+          <h2 class="kt-h2">Halaman untuk panitia</h2>
+          <p>Anggota cukup melihat ringkasan. Pencatatan transaksi dilakukan panitia proker, lalu diperiksa bendahara.</p>
+          <a class="btn" href="#ringkasan">Kembali ke ringkasan</a>
+        </div>
+        <div id="input-body" class="grid-cols">
+          <div class="panel">
+            <h2 class="kt-h2">Catat transaksi</h2>
+            <p class="kt-sub">Transaksi masuk dengan status menunggu sampai bendahara memeriksa buktinya. Belum dihitung di ringkasan anggota.</p>
+            <form id="f" class="kt-form" novalidate>
+              <div class="full field">
+                <span id="l-jenis">Jenis transaksi</span>
+                <div class="seg" role="group" aria-labelledby="l-jenis" style="justify-self:start">
+                  <button type="button" id="j-keluar" aria-pressed="true">Pengeluaran</button>
+                  <button type="button" id="j-masuk" aria-pressed="false">Pemasukan</button>
+                </div>
+              </div>
+              <label class="field">Tanggal<input class="text-input" type="date" id="f-tgl" required /></label>
+              <label class="field">Jumlah (Rp)<input class="text-input" type="number" id="f-jml" inputmode="numeric" min="1" step="1" placeholder="350000" required /></label>
+              <label class="field" id="w-pos">Pos anggaran<select class="field-select" id="f-pos"></select></label>
+              <label class="field" id="w-src" hidden>Sumber dana<select class="field-select" id="f-src"></select></label>
+              <label class="field full">
+                <span>Keterangan <small>(tampil di ringkasan anggota)</small></span>
+                <input class="text-input" type="text" id="f-ket" maxlength="120" placeholder="Cetak poster A3, 50 lembar" required />
+              </label>
+              <label class="field full">
+                <span>Nama pembayar atau penerima <small>(opsional, hanya terlihat panitia dan bendahara)</small></span>
+                <input class="text-input" type="text" id="f-pihak" maxlength="80" placeholder="Toko percetakan" />
+              </label>
+              <label class="field">
+                <span>Foto nota <small id="f-nota-hint">(foto atau PDF)</small></span>
+                <input class="text-input" type="file" id="f-nota" accept="image/*,application/pdf" />
+              </label>
+              <label class="field">
+                <span>Link nota di Google Drive <small>(opsional)</small></span>
+                <input class="text-input" type="url" id="f-link" placeholder="https://drive.google.com/…" />
+              </label>
+              <p class="full kt-err" id="f-err" role="alert" hidden></p>
+              <div class="full flex flex-wrap items-center gap-3">
+                <button class="btn btn-primary" type="submit" id="f-go"><span set:html={I.send} /><span>Kirim ke bendahara</span></button>
+                <span class="text-muted text-sm">Tanpa nota tetap bisa dikirim, tapi akan ditandai merah.</span>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <h2 class="kt-h3">Catatan terbaru dan statusnya</h2>
+            <ul class="kt-list" id="i-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verifikasi bendahara -->
+      <section id="v-verifikasi" class="kt-section" hidden>
+        <div id="ver-lock" class="panel kt-lock" hidden>
+          <h2 class="kt-h2">Halaman untuk bendahara</h2>
+          <p>Verifikasi bukti dilakukan bendahara. Anggota melihat hasilnya di ringkasan.</p>
+          <a class="btn" href="#ringkasan">Kembali ke ringkasan</a>
+        </div>
+        <div id="ver-body" class="stack-gap">
+          <div>
+            <h2 class="kt-h2">Periksa bukti transaksi</h2>
+            <p class="kt-sub">Setujui bila nota dan jumlahnya cocok. Hanya transaksi yang disetujui yang masuk ke ringkasan anggota dan RAB.</p>
+            <div class="tabs" id="vf" role="tablist" aria-label="Saring status">
+              <button type="button" class="tab" role="tab" data-f="menunggu" aria-selected="true">Menunggu</button>
+              <button type="button" class="tab" role="tab" data-f="disetujui" aria-selected="false">Disetujui</button>
+              <button type="button" class="tab" role="tab" data-f="ditolak" aria-selected="false">Ditolak</button>
+            </div>
+            <p class="kt-note" id="ver-ro" hidden>Panitia bisa melihat antrean ini, tetapi hanya bendahara yang bisa menyetujui atau menolak.</p>
+          </div>
+          <div class="kt-cards" id="v-cards"></div>
+
+          <div class="panel">
+            <div class="kt-head" style="margin-bottom:12px">
+              <div>
+                <h2 class="kt-h2">Buku kas</h2>
+                <p class="kt-sub" style="margin:0">Semua transaksi beserta statusnya. Salin lalu tempel ke Google Sheets kapan saja.</p>
+              </div>
+              <button class="btn" type="button" id="b-copy"><span set:html={I.copy} />Salin untuk Google Sheets</button>
+            </div>
+            <div id="copybox" class="mb-3" hidden>
+              <textarea id="copyta" class="text-input" rows="5" readonly aria-label="Data buku kas untuk disalin"></textarea>
+              <p class="kt-note">Penyalinan otomatis ditolak peramban. Teks di atas sudah dipilih: tekan Ctrl+C atau Cmd+C.</p>
+            </div>
+            <div class="kt-scroll">
+              <table class="kt-table stack" id="bk">
+                <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Pos / sumber</th><th>Pihak</th><th class="num">Jumlah (Rp)</th><th>Nota</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mt-4" id="sim-row" hidden>
+              <button class="btn" type="button" id="b-sim">Hapus data simulasi</button>
+              <span class="text-muted text-sm">Hapus contoh transaksi sebelum dipakai sungguhan. Pos RAB tetap.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RAB vs realisasi -->
+      <section id="v-rab" class="kt-section stack-gap" hidden>
+        <div class="panel">
+          <h2 class="kt-h2">Rencana anggaran dibandingkan realisasi</h2>
+          <p class="kt-sub">Realisasi dihitung otomatis dari pengeluaran yang sudah diverifikasi. Pos yang melewati anggaran ditandai merah dan perlu catatan mitigasi dari penanggung jawabnya.</p>
+          <div class="kt-scroll" data-live>
+            <table class="kt-table stack" id="rt">
+              <thead><tr><th>Pos anggaran</th><th class="num">RAB</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">Serapan</th><th>Catatan mitigasi</th></tr></thead>
+              <tbody></tbody>
+              <tfoot></tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="panel" id="rab-admin" hidden>
+          <h2 class="kt-h3">Atur anggaran (bendahara)</h2>
+          <form id="fp" class="kt-form">
+            <label class="field">Nama pos baru<input class="text-input" type="text" id="p-nama" maxlength="60" placeholder="Dokumentasi" /></label>
+            <label class="field">Anggaran (Rp)<input class="text-input" type="number" id="p-ang" min="0" step="1" inputmode="numeric" placeholder="250000" /></label>
+            <div class="full"><button class="btn btn-primary" type="submit"><span>Tambah pos</span></button></div>
+          </form>
+          <form id="fk" class="kt-form mt-6">
+            <label class="field">Nama program kerja<input class="text-input" type="text" id="k-nama" maxlength="80" /></label>
+            <label class="field">Periode<input class="text-input" type="text" id="k-per" maxlength="60" placeholder="Nov – Des 2026" /></label>
+            <div class="full"><button class="btn" type="submit">Simpan info proker</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="dlg-reject" class="dialog">
+      <form id="form-reject" method="dialog" class="grid gap-3">
+        <h2 class="text-lg font-semibold m-0">Tolak transaksi</h2>
+        <p class="text-muted text-sm m-0" id="reject-what"></p>
+        <label class="field">Alasan penolakan<textarea id="reject-reason" class="text-input" rows="3" maxlength="140" placeholder="Nota tidak terbaca, mohon unggah ulang"></textarea></label>
+        <p class="kt-err" id="reject-err" hidden>Tulis alasannya agar panitia tahu apa yang perlu diperbaiki.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn" data-close>Batal</button>
+          <button class="btn btn-primary" value="ok"><span>Tolak</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-confirm" class="dialog">
+      <form method="dialog" class="grid gap-3">
+        <h2 class="text-lg font-semibold m-0" id="confirm-title"></h2>
+        <p class="text-muted m-0" id="confirm-body"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn" data-close>Batal</button>
+          <button class="btn btn-primary" value="ok"><span id="confirm-ok">Ya</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+      import '../scripts/kas-app';
+    </script>
+    <script is:inline type="module" src="/hot.js"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+/* The introduction page (pages/index.astro). Bars reuse the .kt-bar look from the app. */
+
+.ld-in { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+.ld-hero { padding: clamp(36px, 6vw, 80px) 0; }
+.ld-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.ld-kicker { margin: 0 0 10px; color: var(--accent); font-weight: 600; font-size: 14px; }
+.ld-h1 { margin: 0; font-size: clamp(32px, 4.6vw, 50px); font-weight: 800; line-height: 1.07; letter-spacing: -0.03em; }
+.ld-lede { margin: 18px 0 0; font-size: 17px; color: var(--muted); max-width: 56ch; }
+.ld-h2 { margin: 0 0 8px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.ld-sub { margin: 0 0 20px; color: var(--muted); max-width: 62ch; font-size: 16px; }
+
+/* Hero preview: a small copy of the summary page */
+.ld-preview { margin: 0; padding: 20px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.ld-preview-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 600; font-size: 14px; }
+.ld-preview-big { margin: 2px 0 0; font-size: clamp(32px, 4vw, 42px); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ld-preview-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ld-preview-figs small { display: block; color: var(--muted); font-size: 12.5px; }
+.ld-preview-figs b { font-variant-numeric: tabular-nums; }
+.ld-preview-bars { border-top: 1px solid var(--border); }
+
+/* Bars (same look as the app) */
+.kt-bar { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.kt-bar:last-child { border-bottom: 0; }
+.kt-bar-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.kt-track { height: 8px; margin-top: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.kt-fill { height: 100%; border-radius: 99px; background: var(--text); }
+.kt-bar.is-over .kt-bar-head { color: var(--accent); }
+.kt-bar.is-over .kt-fill { background: var(--accent); }
+
+/* Bands */
+.ld-band { padding: clamp(36px, 5vw, 64px) 0; border-top: 1px solid var(--border); }
+.ld-band-alt { background: var(--surface); }
+.ld-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ld-step { position: relative; padding: 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.ld-step-n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.ld-step h3 { margin: 12px 0 6px; font-size: 18px; }
+.ld-step p { margin: 0; color: var(--muted); }
+.ld-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ld-col { padding: 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); }
+.ld-col h3 { margin: 0 0 10px; font-size: 16px; }
+.ld-col ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ld-col-kept { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.ld-col-kept h3 { color: var(--accent); }
+
+.ld-cta { padding: clamp(32px, 4vw, 52px) 0; background: var(--surface); border-top: 1px solid var(--border); }
+.ld-footer { padding: 18px 0 28px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .ld-hero-grid, .ld-two { grid-template-columns: minmax(0, 1fr); }
+  .ld-steps { grid-template-columns: minmax(0, 1fr); }
+}

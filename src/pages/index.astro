@@ -1,0 +1,151 @@
+---
+import '../styles/global.css';
+import '../styles/landing.css';
+import HeadBoot from '../components/HeadBoot.astro';
+import Brand from '../components/Brand.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+// The preview in the hero uses the same sample figures as the app (data simulasi).
+const BARS = [
+  { nama: 'Konsumsi', p: 19 },
+  { nama: 'Dekorasi dan perlengkapan', p: 53 },
+  { nama: 'Publikasi', p: 58 },
+  { nama: 'Hadiah dan sertifikat', p: 74 },
+  { nama: 'Transportasi', p: 118 },
+];
+
+const STEPS = [
+  { n: 'Panitia', v: 'mencatat', d: 'Setiap transaksi dicatat sendiri oleh panitia proker, lengkap dengan foto nota atau link Google Drive. Beban input tidak lagi ditanggung bendahara saja.' },
+  { n: 'Bendahara', v: 'memeriksa', d: 'Bendahara mencocokkan nota dengan jumlahnya, lalu menyetujui atau menolak dengan alasan. Transaksi tanpa nota langsung ditandai merah.' },
+  { n: 'Anggota', v: 'melihat', d: 'Anggota melihat saldo, pemasukan, pengeluaran, dan serapan anggaran kapan saja. Hanya angka yang sudah diverifikasi, tanpa nama pembayar.' },
+];
+
+const SEEN = ['Saldo kas, total pemasukan dan pengeluaran', 'Serapan anggaran tiap pos dibanding RAB', 'Sumber dana, termasuk dana alumni dan subsidi ormawa', 'Daftar transaksi yang sudah diverifikasi'];
+const KEPT = ['Nama pembayar dan penerima', 'Siapa yang mendapat keringanan iuran', 'Transaksi yang belum diverifikasi', 'Foto nota dan rincian pribadi lainnya'];
+---
+
+<html lang="id">
+  <head>
+    <HeadBoot
+      title="Kas Terbuka"
+      search="Halaman pengenalan Kas Terbuka, aplikasi pencatatan kas untuk himpunan mahasiswa: panitia mencatat, bendahara memeriksa bukti, anggota melihat ringkasan. Berisi penjelasan tiga peran, data yang terlihat anggota, dan tombol untuk membuka buku kas. Tampilannya bersih dengan latar abu-abu dan aksen merah."
+    />
+  </head>
+  <body class="app">
+    <header class="topbar sticky top-0 z-10">
+      <div class="topbar-in">
+        <Brand large />
+        <div class="ml-auto flex items-center gap-2">
+          <a class="btn btn-sm" href="/kas">Buka buku kas</a>
+          <ThemeSwitch />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="ld-hero">
+        <div class="ld-in ld-hero-grid">
+          <div>
+            <p class="ld-kicker">Platform pencatatan kas untuk himpunan mahasiswa</p>
+            <h1 class="ld-h1">Nota yang hilang ketahuan hari ini, bukan menjelang LPJ.</h1>
+            <p class="ld-lede">Panitia mencatat transaksi, bendahara memeriksa buktinya, anggota melihat ringkasannya. Kas himpunan jadi transparan tanpa membuka privasi anggota dan tanpa menambah beban bendahara.</p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <a class="btn btn-primary btn-lg" href="/kas"><span>Buka buku kas</span><span set:html={ARROW} /></a>
+              <a class="btn btn-lg" href="#cara-kerja">Lihat cara kerjanya</a>
+            </div>
+          </div>
+
+          <figure class="ld-preview" aria-label="Contoh halaman ringkasan anggota">
+            <div class="ld-preview-top">
+              <span>Ringkasan anggota</span>
+              <span class="tag tag-wait">Data simulasi</span>
+            </div>
+            <small class="text-muted">Saldo kas saat ini</small>
+            <p class="ld-preview-big">Rp 2.940.000</p>
+            <div class="ld-preview-figs">
+              <div><small>Pemasukan</small><b>Rp 5.700.000</b></div>
+              <div><small>Pengeluaran</small><b>Rp 2.760.000</b></div>
+            </div>
+            <div class="ld-preview-bars">
+              {BARS.map((b) => (
+                <div class:list={['kt-bar', b.p > 100 && 'is-over']}>
+                  <div class="kt-bar-head"><span>{b.nama}</span><b>{b.p}%</b></div>
+                  <div class="kt-track"><div class="kt-fill" style={`width:${Math.min(100, b.p)}%`}></div></div>
+                </div>
+              ))}
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="ld-band" id="cara-kerja">
+        <div class="ld-in">
+          <h2 class="ld-h2">Tiga peran, satu buku kas</h2>
+          <ol class="ld-steps">
+            {STEPS.map((s, i) => (
+              <li class="ld-step">
+                <span class="ld-step-n" aria-hidden="true">{i + 1}</span>
+                <h3>{s.n} <span class="text-accent">{s.v}</span></h3>
+                <p>{s.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="ld-band ld-band-alt">
+        <div class="ld-in">
+          <h2 class="ld-h2">Terbuka untuk angka, tertutup untuk nama</h2>
+          <p class="ld-sub">Anggota cukup melihat total, saldo, dan anggaran. Siapa yang sudah bayar atau mendapat keringanan tetap dipegang bendahara.</p>
+          <div class="ld-two">
+            <div class="ld-col">
+              <h3>Terlihat oleh anggota</h3>
+              <ul>{SEEN.map((s) => <li>{s}</li>)}</ul>
+            </div>
+            <div class="ld-col ld-col-kept">
+              <h3>Tetap di panitia dan bendahara</h3>
+              <ul>{KEPT.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ld-band">
+        <div class="ld-in ld-two">
+          <div>
+            <h2 class="ld-h2">Selisih anggaran terlihat sebelum LPJ</h2>
+            <p class="ld-sub">Realisasi tiap pos terisi otomatis dari pengeluaran yang sudah diverifikasi. Pos yang melewati RAB ditandai merah, dan penanggung jawabnya wajib menulis alasan serta solusi.</p>
+          </div>
+          <div>
+            <h2 class="ld-h2">Ikut kebiasaan yang sudah ada</h2>
+            <p class="ld-sub">Bukti nota tetap disimpan di Google Drive himpunan, dan buku kas bisa disalin ke Google Sheets kapan saja. Pengurus tidak perlu kebiasaan baru yang besar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ld-cta">
+        <div class="ld-in flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="ld-h2 m-0">Coba dengan data simulasi</h2>
+            <p class="ld-sub m-0">Pilih peran anggota, panitia, atau bendahara, lalu jalankan alurnya dari awal sampai akhir.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="/kas"><span>Buka buku kas</span><span set:html={ARROW} /></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ld-footer">
+      <div class="ld-in flex flex-wrap justify-between gap-2">
+        <span>Kas Terbuka · Kelompok 5 Kewarganegaraan BS1TK-47-REG-02</span>
+        <span>Proyek sosial lanjutan riset Civic Integrity · SDG 16.6</span>
+      </div>
+    </footer>
+
+    <script>
+      import { initThemeSwitch } from '../scripts/theme';
+      initThemeSwitch();
+    </script>
+  </body>
+</html>
