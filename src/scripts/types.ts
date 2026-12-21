@@ -36,6 +36,13 @@ export interface Verif {
   ket?: string;
   kat?: string; // pos id or sumber
   nota?: boolean;
+  /**
+   * The receipt itself, shared with anggota as proof (Lihat nota on the RAB page):
+   * the same reference as Tx.nota, its type, and the https Drive link. Never pihak.
+   */
+  bukti?: string;
+  buktiType?: string;
+  link?: string;
   alasan?: string;
   sim?: boolean;
   by?: string;

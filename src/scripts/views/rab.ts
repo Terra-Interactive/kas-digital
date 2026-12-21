@@ -1,40 +1,56 @@
-/** RAB vs realisasi: lines over budget turn red and need a note from whoever is responsible. */
-import { $, esc, num, pct, rp } from '../format';
-import { app, by, rabList, store, totals } from '../state';
+/**
+ * RAB vs realisasi: lines over budget turn red. Every line opens the approved spending
+ * behind it, with the receipts, for everyone (Lihat nota, in the last column).
+ */
+import { $, esc, num, pct, rp, tglShort } from '../format';
+import { app, proofOf, rabList, store, totals, type Approved } from '../state';
 import { toast } from '../ui';
-import { empty } from './parts';
+import { amount, empty, proofThumb } from './parts';
+
+/** Lines whose receipts are open; kept across redraws. */
+const open = new Set<string>();
+
+function proofList(items: Approved[]) {
+  if (!items.length) return empty('Belum ada pengeluaran terverifikasi di pos ini.');
+  return `<ul class="kt-proofs">${items
+    .map(
+      (v) => `<li class="kt-pf">
+      ${proofThumb(proofOf(v), String(v.ket ?? ''), 'kt-thumb-sm')}
+      <div class="min-w-0"><span class="kt-date">${tglShort(v.tgl)}</span><p class="kt-pf-ket">${esc(v.ket)}</p>${amount('keluar', v.jumlah)}</div>
+    </li>`,
+    )
+    .join('')}</ul>`;
+}
 
 export function renderRab() {
   const t = totals();
   const edit = app.view >= 2;
-  const canNote = app.view >= 1;
   $('#rab-admin').hidden = !edit;
+
+  const spent: Record<string, Approved[]> = {};
+  for (const v of t.ap) if (v.jenis === 'keluar') (spent[String(v.kat ?? '')] ||= []).push(v);
+  for (const list of Object.values(spent)) list.sort((a, b) => String(a.tgl).localeCompare(String(b.tgl)) || num(a.at) - num(b.at));
 
   $('#rt tbody').innerHTML = t.pos.length
     ? t.pos
         .map((p) => {
+          const items = spent[p.id] || [];
+          const isOpen = open.has(p.id);
+          const noProof = items.filter((v) => !v.nota).length;
           const over = p.anggaran > 0 && p.real > p.anggaran;
-          const note = String(app.data.mit[p.id]?.teks || '');
           const id = esc(p.id);
-          const mit = canNote
-            ? `<div class="kt-mit${over && !note ? ' is-required' : ''}">
-                <textarea id="m-${id}" rows="1" maxlength="300" class="text-input" placeholder="${over ? 'Wajib diisi: alasan dan solusi' : 'Opsional'}" aria-label="Catatan mitigasi ${esc(p.nama)}">${esc(note)}</textarea>
-                <button type="button" class="btn btn-sm" data-note="${id}">Simpan</button>
-              </div>`
-            : note
-              ? esc(note)
-              : over
-                ? '<span class="text-accent">Menunggu catatan dari penanggung jawab</span>'
-                : '—';
           const budget =
             edit && app.data.rab[p.id]
               ? `<div class="kt-inline"><input type="number" id="a-${id}" class="text-input" value="${p.anggaran}" min="0" step="1" inputmode="numeric" aria-label="Anggaran ${esc(p.nama)}"><button type="button" class="btn btn-sm" data-budget="${id}">Ubah</button></div>`
               : rp(p.anggaran);
+          const toggle = items.length
+            ? `<button type="button" class="kt-pf-btn" data-proofs="${id}" aria-expanded="${isOpen}" aria-controls="pf-${id}">${isOpen ? 'Tutup nota' : `Lihat nota (${items.length})`}</button>${noProof ? `<span class="kt-pf-miss">${noProof} tanpa nota</span>` : ''}`
+            : '<span class="text-muted">—</span>';
           return `<tr class="${over ? 'is-over' : ''}">
           <td>${esc(p.nama)}${over ? '<span class="kt-over-label">Melebihi anggaran</span>' : ''}</td>
           <td class="num">${budget}</td><td class="num">${rp(p.real)}</td><td class="num">${rp(p.anggaran - p.real)}</td>
-          <td class="num">${p.anggaran > 0 ? `${pct(p.real, p.anggaran)}%` : '—'}</td><td>${mit}</td>
-        </tr>`;
+          <td class="num">${p.anggaran > 0 ? `${pct(p.real, p.anggaran)}%` : '—'}</td><td>${toggle}</td>
+        </tr>${items.length ? `<tr class="kt-pf-row" id="pf-${id}"${isOpen ? '' : ' hidden'}><td colspan="6" data-l="">${proofList(items)}</td></tr>` : ''}`;
         })
         .join('')
     : `<tr><td colspan="6">${empty('Belum ada pos anggaran.')}</td></tr>`;
@@ -53,16 +69,20 @@ export function renderRab() {
 export function bindRab() {
   $('#rt').addEventListener('click', async (e) => {
     const t = e.target as Element;
-    const n = t.closest<HTMLButtonElement>('[data-note]');
-    const b = t.closest<HTMLButtonElement>('[data-budget]');
-    if (n) {
-      const id = n.dataset.note!;
-      const text = $<HTMLTextAreaElement>(`#m-${CSS.escape(id)}`).value.trim();
-      n.blur();
-      if (text) {
-        if (await store().put('mit', id, { teks: text, by: by(), at: Date.now() })) toast('Catatan mitigasi disimpan.');
-      } else if (app.data.mit[id] && (await store().del('mit', id))) toast('Catatan dihapus.');
+    const pf = t.closest<HTMLButtonElement>('[data-proofs]');
+    if (pf) {
+      // Shown in place: a redraw would wait while the button has focus.
+      const id = pf.dataset.proofs!;
+      const row = document.getElementById(`pf-${id}`);
+      const show = !open.has(id);
+      if (show) open.add(id);
+      else open.delete(id);
+      if (row) row.hidden = !show;
+      pf.setAttribute('aria-expanded', String(show));
+      pf.textContent = show ? 'Tutup nota' : `Lihat nota (${row?.querySelectorAll('.kt-pf').length ?? 0})`;
+      return;
     }
+    const b = t.closest<HTMLButtonElement>('[data-budget]');
     if (b) {
       const id = b.dataset.budget!;
       const r = app.data.rab[id];

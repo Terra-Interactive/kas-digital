@@ -7,11 +7,12 @@ Kas Terbuka adalah aplikasi pencatatan kas untuk program kerja organisasi mahasi
 - Ringkasan saldo, pemasukan, pengeluaran, sisa anggaran, serapan per pos, dan pemasukan per sumber.
 - Pencatatan transaksi dengan foto nota atau tautan Google Drive.
 - Pemeriksaan dan persetujuan transaksi oleh bendahara.
-- Perbandingan Rencana Anggaran Biaya (RAB) dengan realisasi, termasuk catatan mitigasi saat anggaran terlampaui.
+- Perbandingan Rencana Anggaran Biaya (RAB) dengan realisasi; pos yang terlampaui ditandai merah.
+- Nota setiap pengeluaran yang disetujui bisa dibuka semua peran dari tabel RAB sebagai bukti transparansi.
 - Salinan buku kas yang dapat ditempel ke Google Sheets.
 - Data contoh agar alur aplikasi dapat dicoba.
 
-Ringkasan anggota hanya menghitung transaksi yang telah disetujui bendahara. Nama pihak dan rincian transaksi yang bersifat pribadi tidak ditampilkan kepada anggota.
+Ringkasan anggota hanya menghitung transaksi yang telah disetujui bendahara. Nama pihak yang diisi panitia tidak ditampilkan kepada anggota. Nota transaksi yang disetujui ikut terlihat oleh anggota, termasuk nama yang tercetak di nota.
 
 ## Mode penyimpanan
 

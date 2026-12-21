@@ -45,6 +45,17 @@ export const approved = (): Approved[] =>
     .filter(([, v]) => v?.status === 'disetujui')
     .map(([id, v]) => ({ ...v, id, jumlah: num(v.jumlah) }));
 
+/**
+ * The receipt of an approved entry. Approvals carry it (bukti); older ones don't,
+ * so staff fall back to the transaction, and anggota see that a receipt exists.
+ */
+export function proofOf(v: Approved) {
+  if (v.bukti || v.link) return { nota: v.bukti, type: v.buktiType, link: v.link };
+  const x = app.data.tx[v.id];
+  if (x) return { nota: x.nota, type: x.notaType, link: x.link };
+  return { held: !!v.nota };
+}
+
 /** Everything the summary and the RAB table show, from approved entries only. */
 export function totals() {
   const ap = approved();

@@ -14,7 +14,7 @@ Before finishing a change, run `npm run check` and `npm run build:artifact`; bot
 
 - Interface text is Bahasa Indonesia, in sentence case.
 - Everything read from storage is text: pass it through `esc()` (src/scripts/format.ts) before it joins an HTML string. Only `https://` links become `<a href>`.
-- Payer and payee names (`pihak`) stay in `tx`, which anggota cannot read. The summary is built from `verif` only; never copy `pihak` into it.
+- Payer and payee names (`pihak`) stay in `tx`, which anggota cannot read. The summary is built from `verif` only; never copy `pihak` into it. Approving does copy the receipt (`bukti`, `buktiType`, `link`) into `verif` on purpose: anggota open it under Lihat nota on the RAB page.
 - No `alert`, `confirm` or `prompt`: use `toast`, `confirmBox` and `askReason` from src/scripts/ui.ts.
 - Built files go to `dist/assets/` (a Claude artifact reserves names starting with `_`).
 

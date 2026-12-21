@@ -36,7 +36,7 @@ export function renderSummary() {
         .map(
           (v) => `<li class="kt-item">
       <span class="kt-date">${tglShort(v.tgl)}</span>
-      <span class="kt-desc">${esc(v.ket)}<small>${v.jenis === 'masuk' ? `Pemasukan · ${esc(v.kat)}` : esc(posName(v.kat))}${v.nota ? '' : ' · <span class="text-accent">tanpa nota</span>'}</small></span>
+      <span class="kt-desc">${esc(v.ket)}<small>${v.jenis === 'masuk' ? `Pemasukan · ${esc(v.kat)}` : esc(posName(v.kat))}${v.nota ? '' : ' · <span class="text-danger">tanpa nota</span>'}</small></span>
       ${amount(v.jenis, v.jumlah)}
     </li>`,
         )

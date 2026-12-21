@@ -3,21 +3,10 @@ import { $, $$, esc, httpsOnly, num, tgl } from '../format';
 import { app, by, hasProof, posName, statusOf, store, txRows, type TxRow } from '../state';
 import type { Status, Verif } from '../types';
 import { askReason, confirmBox, toast } from '../ui';
-import { amount, empty, noProofTag, statusTag } from './parts';
+import { amount, empty, noProofTag, proofThumb, statusTag } from './parts';
 
 let filter: Status = 'menunggu';
 const FILTER_NAME: Record<Status, string> = { menunggu: 'Menunggu', disetujui: 'Disetujui', ditolak: 'Ditolak' };
-
-function proof(x: TxRow) {
-  const url = store().notaUrl(x.nota || '');
-  if (url && x.notaType === 'application/pdf')
-    return `<a class="kt-thumb" href="${esc(url)}" target="_blank" rel="noopener">Nota PDF<br>buka</a>`;
-  if (url) return `<a class="kt-thumb" href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Foto nota ${esc(x.ket)}" loading="lazy"></a>`;
-  if (x.nota === 'sim') return '<div class="kt-thumb">Nota ada<br><small>(data simulasi)</small></div>';
-  const l = httpsOnly(x.link);
-  if (l) return `<a class="kt-thumb" href="${esc(l)}" target="_blank" rel="noopener">Nota di Google Drive<br>buka link</a>`;
-  return '<div class="kt-thumb is-missing">Tanpa nota</div>';
-}
 
 function card(x: TxRow, canDecide: boolean) {
   const v = app.data.verif[x.id];
@@ -29,7 +18,7 @@ function card(x: TxRow, canDecide: boolean) {
       ? `<div class="flex flex-wrap gap-2"><button type="button" class="btn btn-primary" data-ok="${esc(x.id)}"><span>Setujui</span></button><button type="button" class="btn" data-reject="${esc(x.id)}">Tolak…</button></div>`
       : `<button type="button" class="btn" data-undo="${esc(x.id)}">Kembalikan ke menunggu</button>`;
   return `<article class="kt-card${has ? '' : ' is-missing'}">
-    ${proof(x)}
+    ${proofThumb({ nota: x.nota, type: x.notaType, link: x.link }, x.ket)}
     <div class="min-w-0">
       <div class="flex flex-wrap items-baseline justify-between gap-2">${amount(x.jenis, x.jumlah)}${statusTag(statusOf(x.id))}</div>
       <p class="font-semibold mt-1">${esc(x.ket)}</p>
@@ -39,7 +28,7 @@ function card(x: TxRow, canDecide: boolean) {
         <dt>Pihak</dt><dd>${esc(x.pihak) || '—'} <span class="text-muted">· tidak tampil ke anggota</span></dd>
         <dt>Dicatat</dt><dd>${esc(store().nameOf(x.by))}</dd>
         ${v?.alasan ? `<dt>Alasan tolak</dt><dd>${esc(v.alasan)}</dd>` : ''}
-        ${has ? '' : '<dt class="text-accent">Perhatian</dt><dd class="text-accent">Belum ada nota. Minta panitia melengkapi sebelum LPJ.</dd>'}
+        ${has ? '' : '<dt class="text-danger">Perhatian</dt><dd class="text-danger">Belum ada nota. Minta panitia melengkapi sebelum LPJ.</dd>'}
       </dl>
       ${actions}
     </div>
@@ -97,6 +86,10 @@ async function approve(id: string) {
     ket: x.ket,
     kat: x.jenis === 'masuk' ? x.sumber : x.pos,
     nota: hasProof(x),
+    // The receipt goes with it, so anggota can open it on the RAB page.
+    bukti: x.nota || '',
+    buktiType: x.notaType || '',
+    link: httpsOnly(x.link),
     sim: !!x.sim,
     by: by(),
     at: Date.now(),

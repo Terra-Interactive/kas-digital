@@ -20,7 +20,7 @@ const I = {
   <head>
     <HeadBoot
       title="Kas Terbuka"
-      search="Kas Terbuka adalah aplikasi buku kas untuk himpunan mahasiswa: panitia mencatat transaksi beserta foto nota, bendahara menyetujui atau menolak, dan anggota melihat ringkasan saldo tanpa nama pembayar. Ada tabel RAB dibandingkan realisasi yang menandai pos yang melewati anggaran dengan warna merah. Tampilannya bersih dengan kartu putih, latar abu-abu, dan aksen merah, seperti aplikasi pembukuan atau laporan keuangan organisasi."
+      search="Kas Terbuka adalah aplikasi buku kas untuk himpunan mahasiswa: panitia mencatat transaksi beserta foto nota, bendahara menyetujui atau menolak, dan anggota melihat ringkasan saldo tanpa nama pembayar. Ada tabel RAB dibandingkan realisasi yang menandai pos yang melewati anggaran dengan warna merah. Tampilannya bersih dengan kartu putih, latar abu-abu, dan aksen hijau gelap, seperti aplikasi pembukuan atau laporan keuangan organisasi."
     />
   </head>
   <body class="app min-h-screen">
@@ -71,7 +71,7 @@ const I = {
               <div class="kt-fig"><small>Anggaran (RAB)</small><strong id="s-rab">Rp 0</strong></div>
               <div class="kt-fig"><small>Sisa anggaran</small><strong id="s-sisa">Rp 0</strong></div>
             </div>
-            <p class="kt-privacy">Hanya angka yang sudah diverifikasi bendahara. Nama pembayar, keringanan iuran, dan rincian pribadi tidak ditampilkan.</p>
+            <p class="kt-privacy">Hanya angka yang sudah diverifikasi bendahara. Nama pembayar dan keringanan iuran tidak ditampilkan di sini. Nota pengeluaran bisa dibuka di halaman RAB.</p>
           </div>
           <div class="panel">
             <h2 class="kt-h3">Serapan anggaran per pos</h2>
@@ -140,7 +140,7 @@ const I = {
               <p class="full kt-err" id="f-err" role="alert" hidden></p>
               <div class="full flex flex-wrap items-center gap-3">
                 <button class="btn btn-primary" type="submit" id="f-go"><span set:html={I.send} /><span>Kirim ke bendahara</span></button>
-                <span class="text-muted text-sm">Tanpa nota tetap bisa dikirim, tapi akan ditandai merah.</span>
+                <span class="text-muted text-sm">Tanpa nota tetap bisa dikirim, tapi akan ditandai merah. Setelah disetujui, nota bisa dilihat anggota sebagai bukti.</span>
               </div>
             </form>
           </div>
@@ -161,7 +161,7 @@ const I = {
         <div id="ver-body" class="stack-gap">
           <div>
             <h2 class="kt-h2">Periksa bukti transaksi</h2>
-            <p class="kt-sub">Setujui bila nota dan jumlahnya cocok. Hanya transaksi yang disetujui yang masuk ke ringkasan anggota dan RAB.</p>
+            <p class="kt-sub">Setujui bila nota dan jumlahnya cocok. Hanya transaksi yang disetujui yang masuk ke ringkasan anggota dan RAB, dan notanya bisa dibuka anggota di halaman RAB.</p>
             <div class="tabs" id="vf" role="tablist" aria-label="Saring status">
               <button type="button" class="tab" role="tab" data-f="menunggu" aria-selected="true">Menunggu</button>
               <button type="button" class="tab" role="tab" data-f="disetujui" aria-selected="false">Disetujui</button>
@@ -201,10 +201,10 @@ const I = {
       <section id="v-rab" class="kt-section stack-gap" hidden>
         <div class="panel">
           <h2 class="kt-h2">Rencana anggaran dibandingkan realisasi</h2>
-          <p class="kt-sub">Realisasi dihitung otomatis dari pengeluaran yang sudah diverifikasi. Pos yang melewati anggaran ditandai merah dan perlu catatan mitigasi dari penanggung jawabnya.</p>
+          <p class="kt-sub">Realisasi dihitung otomatis dari pengeluaran yang sudah diverifikasi. Pos yang melewati anggaran ditandai merah. Buka <b>Lihat nota</b> untuk melihat bukti setiap pengeluaran.</p>
           <div class="kt-scroll" data-live>
             <table class="kt-table stack" id="rt">
-              <thead><tr><th>Pos anggaran</th><th class="num">RAB</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">Serapan</th><th>Catatan mitigasi</th></tr></thead>
+              <thead><tr><th>Pos anggaran</th><th class="num">RAB</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">Serapan</th><th>Nota</th></tr></thead>
               <tbody></tbody>
               <tfoot></tfoot>
             </table>

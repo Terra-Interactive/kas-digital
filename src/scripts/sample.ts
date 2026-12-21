@@ -41,7 +41,7 @@ export function sampleData(): Data {
   TX.forEach(([id, t, jenis, kat, jumlah, ket, nota, ok], i) => {
     const at = Date.parse(t) + i;
     tx[id] = { jenis, tgl: t, jumlah, ket, ...(jenis === 'masuk' ? { sumber: kat } : { pos: kat }), pihak: '', nota: nota ? 'sim' : '', link: '', by: '', sim: true, at };
-    if (ok) verif[id] = { status: 'disetujui', jenis, tgl: t, jumlah, ket, kat, nota, sim: true, at: at + 86400000 };
+    if (ok) verif[id] = { status: 'disetujui', jenis, tgl: t, jumlah, ket, kat, nota, bukti: nota ? 'sim' : '', sim: true, at: at + 86400000 };
   });
   return {
     cfg: { proker: { nama: 'Proker contoh: festival komunikasi', periode: 'Periode simulasi Nov – Des 2026' } },

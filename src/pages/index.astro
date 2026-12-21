@@ -1,153 +1,346 @@
 ---
 import '../styles/global.css';
 import '../styles/landing.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/courier-prime/latin-400.css';
+import '@fontsource/courier-prime/latin-700.css';
 import HeadBoot from '../components/HeadBoot.astro';
 import Brand from '../components/Brand.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import TooSmall from '../components/TooSmall.astro';
 
-const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const icon = (paths: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-// The preview in the hero uses the same sample figures as the app (data simulasi).
-const BARS = [
-  { nama: 'Konsumsi', p: 19 },
-  { nama: 'Dekorasi dan perlengkapan', p: 53 },
-  { nama: 'Publikasi', p: 58 },
-  { nama: 'Hadiah dan sertifikat', p: 74 },
-  { nama: 'Transportasi', p: 118 },
+// Intro: words that melt into each other, then the logo.
+const INTRO_WORDS = ['Catat', 'Periksa', 'Terbuka'];
+const INTRO_STEP = 1; // seconds per word
+
+const I = {
+  nota: icon('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>'),
+  foto: icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  link: icon('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  periksa: icon('<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="m8.5 13 2.5 2.5 4.5-4.5"/>'),
+  tolak: icon('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'),
+  saldo: icon('<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/>'),
+  serapan: icon('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  rab: icon('<path d="M3 6h18M3 12h12M3 18h7"/><path d="m16 15 5 5M21 15l-5 5"/>'),
+  sumber: icon('<path d="M12 3v18M7 8l5-5 5 5"/><path d="M4 21h16"/>'),
+  sheets: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>'),
+  privasi: icon('<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1"/>'),
+  tema: icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+  hp: icon('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
+  simulasi: icon('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'),
+};
+
+/* Everything the app does, for the sliding strip under the hero. */
+const sliderItems = [
+  { t: 'Pencatatan transaksi', icon: I.nota },
+  { t: 'Foto nota', icon: I.foto },
+  { t: 'Tautan Google Drive', icon: I.link },
+  { t: 'Verifikasi bendahara', icon: I.periksa },
+  { t: 'Alasan penolakan', icon: I.tolak },
+  { t: 'Saldo terkini', icon: I.saldo },
+  { t: 'Serapan per pos', icon: I.serapan },
+  { t: 'RAB dan realisasi', icon: I.rab },
+  { t: 'Nota bisa dilihat anggota', icon: I.foto },
+  { t: 'Pemasukan per sumber', icon: I.sumber },
+  { t: 'Salin ke Google Sheets', icon: I.sheets },
+  { t: 'Nama pihak dirahasiakan', icon: I.privasi },
+  { t: 'Nyaman di HP', icon: I.hp },
+  { t: 'Tema gelap', icon: I.tema },
+  { t: 'Data simulasi', icon: I.simulasi },
 ];
 
-const STEPS = [
-  { n: 'Panitia', v: 'mencatat', d: 'Setiap transaksi dicatat sendiri oleh panitia proker, lengkap dengan foto nota atau link Google Drive. Beban input tidak lagi ditanggung bendahara saja.' },
-  { n: 'Bendahara', v: 'memeriksa', d: 'Bendahara mencocokkan nota dengan jumlahnya, lalu menyetujui atau menolak dengan alasan. Transaksi tanpa nota langsung ditandai merah.' },
-  { n: 'Anggota', v: 'melihat', d: 'Anggota melihat saldo, pemasukan, pengeluaran, dan serapan anggaran kapan saja. Hanya angka yang sudah diverifikasi, tanpa nama pembayar.' },
+// Illustrations for the feature card stack (300×300, coloured by CSS).
+const art = (body: string) => `<svg class="ill" viewBox="0 0 300 300" aria-hidden="true"><rect class="ill-bg" width="300" height="300"/>${body}</svg>`;
+const lines = (x: number, y: number, ws: number[], gap = 12) =>
+  ws.map((w, i) => `<rect class="ill-line" x="${x}" y="${y + i * gap}" width="${w}" height="5" rx="2.5"/>`).join('');
+const zigzag = (x: number, y: number, w: number, h: number, teeth = 8) => {
+  const step = w / teeth;
+  let d = `M${x} ${y}h${w}v${h}`;
+  for (let i = 0; i < teeth; i++) d += `l-${step / 2} 10l-${step / 2} -10`;
+  return `${d}z`;
+};
+const bar = (y: number, label: string, pct: number, over = false) => {
+  const w = Math.min(pct, 130) * 1.5;
+  return `<text class="ill-mono" x="46" y="${y}">${label}</text><text class="ill-mono${over ? ' ill-danger-text' : ''}" x="254" y="${y}" text-anchor="end">${pct}%</text>
+    <rect class="ill-row" x="46" y="${y + 8}" width="150" height="12" rx="6"/><rect class="${over ? 'ill-danger' : 'ill-ink'}" x="46" y="${y + 8}" width="${w}" height="12" rx="6"/>`;
+};
+const ART = [
+  // 1. A receipt with a photo badge
+  art(`<g transform="rotate(-4 150 150)"><path class="ill-paper" d="${zigzag(80, 30, 140, 210)}"/>
+    <text class="ill-mono ill-strong" x="150" y="64" text-anchor="middle">NOTA</text>${lines(100, 80, [100, 72, 88])}
+    <path class="ill-fold" d="M98 126h104" stroke-dasharray="6 6"/>
+    ${lines(100, 144, [60, 48, 66], 16)}<rect class="ill-line" x="176" y="144" width="26" height="5" rx="2.5"/><rect class="ill-line" x="182" y="160" width="20" height="5" rx="2.5"/><rect class="ill-line" x="172" y="176" width="30" height="5" rx="2.5"/>
+    <text class="ill-mono ill-strong" x="100" y="216">TOTAL</text><rect class="ill-accent" x="160" y="206" width="42" height="12" rx="4"/></g>
+    <circle class="ill-accent" cx="222" cy="226" r="34"/><path class="ill-tick" d="M204 218h7l5-7h12l5 7h7v22h-36z"/><circle class="ill-tick" cx="222" cy="229" r="6"/>`),
+  // 2. Proof as a Google Drive link
+  art(`<rect class="ill-paper" x="34" y="46" width="232" height="96" rx="12"/>
+    <text class="ill-mono ill-strong" x="52" y="76">TAUTAN BUKTI</text>
+    <rect class="ill-row" x="52" y="90" width="196" height="34" rx="8"/>
+    <text class="ill-mono" x="66" y="112">drive.google…/nota</text>
+    <path class="ill-panel" d="M58 168h60l12 14h112v84H58z"/>
+    <rect class="ill-paper" x="78" y="192" width="44" height="58" rx="4"/>${lines(86, 204, [28, 22, 28], 11)}
+    <rect class="ill-paper" x="132" y="192" width="44" height="58" rx="4"/>${lines(140, 204, [28, 20, 26], 11)}
+    <rect class="ill-paper" x="186" y="192" width="44" height="58" rx="4"/><rect class="ill-accent" x="194" y="204" width="28" height="12" rx="3"/><text class="ill-chip on" x="208" y="214" text-anchor="middle">PDF</text>`),
+  // 3. The treasurer's review queue
+  art(`<rect class="ill-paper" x="36" y="36" width="228" height="228" rx="14"/>
+    <text class="ill-mono ill-strong" x="56" y="70">PERIKSA · 3</text>
+    ${[
+      ['good', 'KONSUMSI'], ['maybe', 'PUBLIKASI'], ['skip', 'TANPA NOTA'],
+    ]
+      .map(([s, n], i) => `<rect class="ill-row" x="52" y="${88 + i * 54}" width="196" height="42" rx="9"/><circle class="t-${s}" cx="74" cy="${109 + i * 54}" r="8"/><text class="ill-mono${s === 'skip' ? ' ill-danger-text' : ''}" x="92" y="${114 + i * 54}">${n}</text>`)
+      .join('')}`),
+  // 4. The member summary: balance and spending per item
+  art(`<rect class="ill-paper" x="36" y="32" width="228" height="236" rx="14"/>
+    <text class="ill-mono" x="56" y="64">SALDO KAS</text>
+    <text class="ill-big" x="56" y="102">Rp 2,94 jt</text>
+    <rect class="ill-row" x="56" y="118" width="88" height="34" rx="7"/><rect class="ill-row" x="156" y="118" width="88" height="34" rx="7"/>
+    <rect class="ill-ink" x="66" y="131" width="48" height="8" rx="4"/><rect class="ill-accent" x="166" y="131" width="40" height="8" rx="4"/>
+    ${[46, 70, 32].map((w, i) => `<rect class="ill-row" x="56" y="${176 + i * 26}" width="188" height="10" rx="5"/><rect class="ill-ink" x="56" y="${176 + i * 26}" width="${w * 2.2}" height="10" rx="5"/>`).join('')}`),
+  // 5. Budget (RAB) against what was spent
+  art(`<rect class="ill-paper" x="28" y="34" width="244" height="232" rx="14"/>
+    <text class="ill-mono ill-strong" x="46" y="66">RAB VS REALISASI</text>
+    ${bar(98, 'KONSUMSI', 19)}${bar(142, 'DEKORASI', 53)}${bar(186, 'HADIAH', 74)}${bar(230, 'TRANSPOR', 118, true)}
+    <path class="ill-dash" d="M196 80v178"/>`),
+  // 6. A budget line opened to show the receipts behind it
+  art(`<rect class="ill-paper" x="34" y="36" width="232" height="56" rx="12"/>
+    <text class="ill-mono ill-strong" x="54" y="70">TRANSPOR</text><text class="ill-mono ill-danger-text" x="246" y="70" text-anchor="end">118%</text>
+    ${[[52, -8], [118, 0], [184, 8]]
+      .map(([x, r], i) => `<g transform="rotate(${r} ${x + 32} 180)"><path class="ill-paper" d="${zigzag(x, 112, 64, 112, 4)}"/>${lines(x + 10, 130, [44, 34, 40], 12)}<rect class="${i === 1 ? 'ill-accent' : 'ill-ink'}" x="${x + 10}" y="190" width="${i === 1 ? 40 : 30}" height="8" rx="4"/></g>`)
+      .join('')}
+    <rect class="ill-accent" x="92" y="250" width="116" height="32" rx="16"/><text class="ill-chip on" x="150" y="271" text-anchor="middle">LIHAT NOTA</text>`),
+  // 7. Names stay hidden, numbers stay visible
+  art(`<rect class="ill-paper" x="32" y="40" width="236" height="220" rx="14"/>
+    <text class="ill-mono ill-strong" x="52" y="74">YANG DILIHAT ANGGOTA</text>
+    ${['50.000', '120.000', '75.000', '200.000']
+      .map((n, i) => `<rect class="ill-row" x="48" y="${92 + i * 40}" width="204" height="30" rx="7"/><rect class="ill-redact" x="58" y="${101 + i * 40}" width="${[70, 54, 82, 62][i]}" height="12" rx="3"/><text class="ill-mono ill-strong" x="240" y="${112 + i * 40}" text-anchor="end">${n}</text>`)
+      .join('')}`),
+  // 8. Copy the ledger into Google Sheets
+  art(`<rect class="ill-paper" x="44" y="36" width="212" height="170" rx="10"/>
+    <rect class="ill-accent-soft" x="44" y="36" width="212" height="30" rx="10"/><rect class="ill-accent-soft" x="44" y="52" width="212" height="14"/>
+    ${[0, 1, 2, 3].map((r) => `<path class="ill-fold" d="M44 ${66 + r * 35}h212"/>`).join('')}
+    <path class="ill-fold" d="M100 36v170M180 36v170"/>
+    ${[0, 1, 2, 3].map((r) => `${lines(56, 82 + r * 35, [30])}${lines(112, 82 + r * 35, [52 - (r % 2) * 18])}${lines(192, 82 + r * 35, [46 - (r % 3) * 8])}`).join('')}
+    <path class="ill-arrow" d="M150 216v22m-10-10 10 10 10-10"/>
+    <rect class="ill-accent" x="96" y="248" width="108" height="34" rx="17"/><text class="ill-chip on" x="150" y="270" text-anchor="middle">SALIN</text>`),
 ];
 
-const SEEN = ['Saldo kas, total pemasukan dan pengeluaran', 'Serapan anggaran tiap pos dibanding RAB', 'Sumber dana, termasuk dana alumni dan subsidi ormawa', 'Daftar transaksi yang sudah diverifikasi'];
-const KEPT = ['Nama pembayar dan penerima', 'Siapa yang mendapat keringanan iuran', 'Transaksi yang belum diverifikasi', 'Foto nota dan rincian pribadi lainnya'];
+const features = [
+  { b: 'Panitia', icon: I.nota, t: 'Catat transaksi beserta notanya', d: 'Panitia proker mencatat sendiri pemasukan dan pengeluaran, lengkap dengan foto nota. Beban input tidak lagi ditanggung bendahara seorang diri.' },
+  { b: 'Panitia', icon: I.link, t: 'Bukti tetap di Google Drive', d: 'Untuk PDF atau berkas besar, cukup tempel tautan Google Drive himpunan. Folder bukti yang sudah ada tetap dipakai.' },
+  { b: 'Bendahara', icon: I.periksa, t: 'Periksa, setujui, atau tolak', d: 'Bendahara mencocokkan nota dengan jumlahnya. Penolakan selalu disertai alasan, dan transaksi tanpa nota langsung ditandai merah.' },
+  { b: 'Anggota', icon: I.saldo, t: 'Ringkasan yang bisa dicek kapan saja', d: 'Saldo, pemasukan, pengeluaran, dan pemasukan per sumber tampil untuk semua anggota. Hanya angka yang sudah diverifikasi yang dihitung.' },
+  { b: 'Anggaran', icon: I.serapan, t: 'RAB dibandingkan dengan realisasi', d: 'Serapan tiap pos terisi otomatis dari pengeluaran yang disetujui, dan tiap pos bisa dibuka untuk melihat nota di baliknya. Pos yang melewati RAB terlihat sebelum LPJ, bukan sesudahnya.' },
+  { b: 'Transparansi', icon: I.foto, t: 'Nota di balik setiap pos', d: 'Setiap pos anggaran bisa dibuka lewat Lihat nota. Anggota melihat sendiri pengeluaran yang sudah disetujui beserta foto nota atau tautan Google Drive-nya.' },
+  { b: 'Privasi', icon: I.privasi, t: 'Terbuka untuk angka, tertutup untuk nama', d: 'Nama pembayar dan penerima, termasuk siapa yang mendapat keringanan iuran, tetap dipegang panitia dan bendahara.' },
+  { b: 'Laporan', icon: I.sheets, t: 'Salin buku kas ke Google Sheets', d: 'Buku kas bisa disalin dan ditempel ke Google Sheets kapan saja, untuk LPJ atau arsip himpunan.' },
+];
+
+const FAQ = [
+  { q: 'Apa itu Kas Terbuka?', a: 'Aplikasi pencatatan kas untuk program kerja organisasi mahasiswa. <b>Panitia mencatat</b> transaksi beserta buktinya, <b>bendahara memeriksa</b> dan menyetujuinya, dan <b>anggota melihat</b> ringkasan keuangannya.' },
+  { q: 'Siapa saja yang bisa memakainya?', a: 'Ada tiga peran: anggota hanya melihat ringkasan, panitia bisa mencatat transaksi, dan bendahara memeriksa transaksi serta mengatur RAB.' },
+  { q: 'Apakah anggota bisa melihat siapa yang sudah bayar?', a: 'Tidak. Anggota melihat total, saldo, serapan anggaran, dan daftar transaksi yang sudah diverifikasi. Nama pembayar, penerima, dan siapa yang mendapat keringanan iuran tidak ditampilkan.' },
+  { q: 'Apakah anggota bisa melihat nota?', a: 'Bisa. Di halaman <b>RAB vs realisasi</b>, setiap pos punya tombol <b>Lihat nota</b> yang menampilkan pengeluaran yang sudah disetujui beserta foto nota atau tautan Google Drive-nya. Karena foto nota terlihat apa adanya, nama toko atau penerima yang tercetak di nota ikut terlihat.' },
+  { q: 'Kenapa transaksi saya belum muncul di ringkasan?', a: 'Ringkasan anggota hanya menghitung transaksi yang sudah <b>disetujui bendahara</b>. Selama masih menunggu pemeriksaan, transaksi hanya terlihat oleh panitia dan bendahara.' },
+  { q: 'Bagaimana kalau pengeluaran melebihi RAB?', a: 'Pos tersebut ditandai merah di halaman RAB vs realisasi, dan serapannya terlihat di ringkasan anggota. Lewat <b>Lihat nota</b>, semua orang bisa memeriksa pengeluaran mana saja yang membuatnya lewat.' },
+  { q: 'Di mana data disimpan?', a: 'Di Claude artifact, data disimpan di basis data bersama sehingga semua anggota melihat buku kas yang sama. Di pengembangan lokal atau Vercel, data disimpan di <b>localStorage</b> peramban dan tidak tersinkron antarperangkat.' },
+  { q: 'Apakah data yang tampil sekarang asli?', a: 'Belum. Aplikasi dimulai dengan <b>data simulasi</b> supaya alurnya bisa dicoba dari awal sampai akhir dengan peran anggota, panitia, atau bendahara.' },
+  { q: 'Apakah Kas Terbuka berbayar?', a: 'Tidak. Kas Terbuka gratis dan kodenya berlisensi MIT, dibuat sebagai proyek sosial mata kuliah Kewarganegaraan.' },
+];
 ---
 
 <html lang="id">
   <head>
     <HeadBoot
       title="Kas Terbuka"
-      search="Halaman pengenalan Kas Terbuka, aplikasi pencatatan kas untuk himpunan mahasiswa: panitia mencatat, bendahara memeriksa bukti, anggota melihat ringkasan. Berisi penjelasan tiga peran, data yang terlihat anggota, dan tombol untuk membuka buku kas. Tampilannya bersih dengan latar abu-abu dan aksen merah."
+      search="Halaman pengenalan Kas Terbuka, aplikasi pencatatan kas untuk himpunan mahasiswa: panitia mencatat, bendahara memeriksa bukti, anggota melihat ringkasan. Berisi intro animasi, latar gelombang interaktif, kartu logo tiga dimensi, daftar fitur bergeser, tumpukan kartu fitur, dan pertanyaan umum. Aksen hijau gelap, tema terang dan gelap."
     />
+    <!-- Decide before the first paint whether the intro plays (a file, not inline code) -->
+    <script is:inline src="/intro-boot.js"></script>
   </head>
-  <body class="app">
+  <body class="app landing min-h-screen">
     <TooSmall />
-    <header class="topbar sticky top-0 z-10">
-      <div class="topbar-in">
-        <Brand large />
+
+    <!-- Intro: played once per visit; a click, a key or Lewati ends it -->
+    <div id="intro" class="intro" aria-hidden="true">
+      <svg class="intro-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="morph-threshold">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -9" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+        </defs>
+      </svg>
+      <div class="intro-morph">
+        <div class="intro-rotator" style={`--total:${INTRO_WORDS.length * INTRO_STEP}s`}>
+          {INTRO_WORDS.map((w, i) => (
+            <span class="intro-word" style={`animation-delay:${0.3 + i * INTRO_STEP}s`}>{w}</span>
+          ))}
+        </div>
+      </div>
+      <div class="intro-final" style={`--at:${0.3 + INTRO_WORDS.length * INTRO_STEP + 0.2}s`}>
+        <span class="intro-logo"><Brand large /></span>
+        <p class="intro-sub">Kas himpunan yang terbuka</p>
+      </div>
+      <button type="button" class="intro-skip">Lewati</button>
+    </div>
+
+    <!-- Wave grid (Three.js); a soft gradient shows until it loads or without WebGL -->
+    <div class="land-bg wave-bg" id="wave-bg" aria-hidden="true"><div class="wave-veil"></div></div>
+
+    <header class="land-header">
+      <div class="land-wrap flex items-center gap-3 h-16">
+        <a href="/" class="home-link" aria-label="Kas Terbuka">
+          <Brand large />
+        </a>
         <div class="ml-auto flex items-center gap-2">
-          <a class="btn btn-sm" href="/kas">Buka buku kas</a>
           <ThemeSwitch />
+          <a href="/kas" class="btn btn-primary hidden sm:inline-flex"><span>Buka buku kas</span></a>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="ld-hero">
-        <div class="ld-in ld-hero-grid">
-          <div>
-            <p class="ld-kicker">Platform pencatatan kas untuk himpunan mahasiswa</p>
-            <h1 class="ld-h1">Nota yang hilang ketahuan hari ini, bukan menjelang LPJ.</h1>
-            <p class="ld-lede">Panitia mencatat transaksi, bendahara memeriksa buktinya, anggota melihat ringkasannya. Kas himpunan jadi transparan tanpa membuka privasi anggota dan tanpa menambah beban bendahara.</p>
-            <div class="flex flex-wrap gap-3 mt-6">
-              <a class="btn btn-primary btn-lg" href="/kas"><span>Buka buku kas</span><span set:html={ARROW} /></a>
-              <a class="btn btn-lg" href="#cara-kerja">Lihat cara kerjanya</a>
+      <section class="land-wrap land-hero">
+        <span class="land-fade" aria-hidden="true">SALDO AWAL</span>
+        <div class="land-copy">
+          <p class="land-slug"><span class="land-scene" aria-hidden="true">01</span><span>Buku kas program kerja</span><span class="land-scene" aria-hidden="true">01</span></p>
+          <p class="land-kicker">(transparan untuk angka, tertutup untuk nama)</p>
+          <h1 class="land-h1" aria-label="Catat nota, periksa bukti, kas terbuka.">
+            <span class="land-h1-line">Catat nota,</span>
+            <span class="land-h1-line">periksa bukti,</span>
+            <span class="land-h1-line land-h1-accent">kas terbuka.</span>
+          </h1>
+          <p class="land-lead">Panitia mencatat transaksi, bendahara memeriksa buktinya, anggota melihat ringkasannya. Nota yang hilang ketahuan hari ini, bukan menjelang LPJ.</p>
+          <div class="land-ctas">
+            <a href="/kas" class="btn btn-primary btn-lg"><span>Buka buku kas</span><span set:html={ARROW} /></a>
+            <a href="#fitur" class="btn btn-lg">Lihat fiturnya</a>
+          </div>
+          <p class="land-dl-note">
+            <span class="land-dl-ver">Data simulasi</span>
+            <span>Gratis, tanpa instalasi. Coba sebagai anggota, panitia, atau bendahara.</span>
+          </p>
+        </div>
+
+        <!-- 3D glass logo card: adapted from Uiverse.io by Smit-Prajapati -->
+        <div class="tc-stage">
+          <div class="tc-parent" id="logo-card">
+            <div class="tc-card">
+              <div class="tc-logo" aria-hidden="true">
+                <span class="tc-circle tc-circle1"></span>
+                <span class="tc-circle tc-circle2"></span>
+                <span class="tc-circle tc-circle3"></span>
+                <span class="tc-circle tc-circle4"></span>
+                <span class="tc-circle tc-circle5">
+                  <svg class="tc-mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M9 9h10l4 4v10H9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path>
+                    <path d="m12.5 17.5 2.5 2.5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="tc-glass"></div>
+              <div class="tc-content">
+                <span class="tc-title">Kas<br />Terbuka</span>
+                <span class="tc-tag">Buku kas himpunan</span>
+                <span class="tc-text">Catat · periksa · lihat</span>
+              </div>
+              <div class="tc-bottom">
+                <div class="tc-icons" aria-hidden="true">
+                  <span class="tc-icon"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v1.6h6V7zm0 4v1.6h6V11zm0 4v1.6h4V15z"/></svg></span>
+                  <span class="tc-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.3-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg></span>
+                  <span class="tc-icon"><svg viewBox="0 0 24 24"><path d="M3 20h18v2H3zm1-9h3v8H4zm6-6h3v14h-3zm6 4h3v10h-3z"/></svg></span>
+                </div>
+                <a href="/kas" class="tc-more"><span>Buka buku kas</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+              </div>
             </div>
           </div>
-
-          <figure class="ld-preview" aria-label="Contoh halaman ringkasan anggota">
-            <div class="ld-preview-top">
-              <span>Ringkasan anggota</span>
-              <span class="tag tag-wait">Data simulasi</span>
-            </div>
-            <small class="text-muted">Saldo kas saat ini</small>
-            <p class="ld-preview-big">Rp 2.940.000</p>
-            <div class="ld-preview-figs">
-              <div><small>Pemasukan</small><b>Rp 5.700.000</b></div>
-              <div><small>Pengeluaran</small><b>Rp 2.760.000</b></div>
-            </div>
-            <div class="ld-preview-bars">
-              {BARS.map((b) => (
-                <div class:list={['kt-bar', b.p > 100 && 'is-over']}>
-                  <div class="kt-bar-head"><span>{b.nama}</span><b>{b.p}%</b></div>
-                  <div class="kt-track"><div class="kt-fill" style={`width:${Math.min(100, b.p)}%`}></div></div>
-                </div>
-              ))}
-            </div>
-          </figure>
         </div>
       </section>
 
-      <section class="ld-band" id="cara-kerja">
-        <div class="ld-in">
-          <h2 class="ld-h2">Tiga peran, satu buku kas</h2>
-          <ol class="ld-steps">
-            {STEPS.map((s, i) => (
-              <li class="ld-step">
-                <span class="ld-step-n" aria-hidden="true">{i + 1}</span>
-                <h3>{s.n} <span class="text-accent">{s.v}</span></h3>
-                <p>{s.d}</p>
+      <!-- Feature slider: every item moves on its own (staggered by its index)
+           and both edges fade out through layers of blur. -->
+      <div class="logo-slider" style={`--speed: 48; --count: ${sliderItems.length}; --blurs: 8; --blur: 1;`} role="region" aria-label="Fitur Kas Terbuka">
+        <div class="logo-slider__container" data-direction="left" data-pause-on-hover="true">
+          {['left', 'right'].map((side) => (
+            <div class={`logo-slider__blur logo-slider__blur--${side}`} aria-hidden="true">
+              {Array.from({ length: 8 }, (_, i) => <div style={`--blur-index: ${i}`} />)}
+            </div>
+          ))}
+          <ul class="logo-slider__track">
+            {sliderItems.map((s, i) => (
+              <li class="logo-slider__item" style={`--item-index: ${i}`}>
+                <span class="logo-slider__logo"><span set:html={s.icon} /><span>{s.t}</span></span>
               </li>
             ))}
-          </ol>
+          </ul>
+        </div>
+      </div>
+
+      <section class="land-wrap land-features" id="fitur" aria-labelledby="features-title">
+        <p class="land-slug"><span class="land-scene" aria-hidden="true">02</span><span>Dari nota sampai laporan</span><span class="land-scene" aria-hidden="true">02</span></p>
+        <h2 id="features-title" class="land-h2">Satu buku kas, tiga peran</h2>
+        <!-- Feature card stack: adapted from a stacked card carousel -->
+        <div class="fstack" id="fstack" role="region" aria-roledescription="carousel" aria-labelledby="features-title" tabindex="0">
+          <div class="fstack-count" aria-hidden="true"><span id="fs-index">1</span> / {features.length}</div>
+          <div class="fstack-cards">
+            {features.map((_, i) => (
+              <figure class="fcard" data-i={i} aria-hidden={i ? 'true' : 'false'} set:html={ART[i]} />
+            ))}
+          </div>
+          <div class="fstack-text" aria-live="polite">
+            {features.map((f, i) => (
+              <article class="fstack-item" data-i={i} hidden={i !== 0}>
+                <span class="fstack-badge"><span class="fstack-icon" set:html={f.icon} /><span>{f.b}</span></span>
+                <h3 class="fstack-title">{f.t}</h3>
+                <p class="fstack-desc">{f.d}</p>
+              </article>
+            ))}
+          </div>
+          <div class="fstack-nav">
+            <button type="button" class="fstack-btn" id="fs-prev" aria-label="Fitur sebelumnya" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <button type="button" class="fstack-btn" id="fs-next" aria-label="Fitur berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
         </div>
       </section>
 
-      <section class="ld-band ld-band-alt">
-        <div class="ld-in">
-          <h2 class="ld-h2">Terbuka untuk angka, tertutup untuk nama</h2>
-          <p class="ld-sub">Anggota cukup melihat total, saldo, dan anggaran. Siapa yang sudah bayar atau mendapat keringanan tetap dipegang bendahara.</p>
-          <div class="ld-two">
-            <div class="ld-col">
-              <h3>Terlihat oleh anggota</h3>
-              <ul>{SEEN.map((s) => <li>{s}</li>)}</ul>
-            </div>
-            <div class="ld-col ld-col-kept">
-              <h3>Tetap di panitia dan bendahara</h3>
-              <ul>{KEPT.map((s) => <li>{s}</li>)}</ul>
-            </div>
+      <!-- FAQ: native <details>, so it works without JavaScript; scripts/faq.ts adds the smooth open/close -->
+      <section class="land-wrap land-faq" aria-labelledby="faq-title">
+        <p class="land-slug"><span class="land-scene" aria-hidden="true">03</span><span>Pertanyaan umum</span><span class="land-scene" aria-hidden="true">03</span></p>
+        <div class="faq">
+          <h2 id="faq-title" class="faq-title">Yang sering ditanyakan</h2>
+          <div class="faq-list">
+            {FAQ.map((f) => (
+              <details class="faq-item">
+                <summary>
+                  <span class="faq-q">{f.q}</span>
+                  <span class="faq-plus" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-a"><div class="faq-a-inner" set:html={f.a} /></div>
+              </details>
+            ))}
           </div>
-        </div>
-      </section>
-
-      <section class="ld-band">
-        <div class="ld-in ld-two">
-          <div>
-            <h2 class="ld-h2">Selisih anggaran terlihat sebelum LPJ</h2>
-            <p class="ld-sub">Realisasi tiap pos terisi otomatis dari pengeluaran yang sudah diverifikasi. Pos yang melewati RAB ditandai merah, dan penanggung jawabnya wajib menulis alasan serta solusi.</p>
-          </div>
-          <div>
-            <h2 class="ld-h2">Ikut kebiasaan yang sudah ada</h2>
-            <p class="ld-sub">Bukti nota tetap disimpan di Google Drive himpunan, dan buku kas bisa disalin ke Google Sheets kapan saja. Pengurus tidak perlu kebiasaan baru yang besar.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="ld-cta">
-        <div class="ld-in flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="ld-h2 m-0">Coba dengan data simulasi</h2>
-            <p class="ld-sub m-0">Pilih peran anggota, panitia, atau bendahara, lalu jalankan alurnya dari awal sampai akhir.</p>
-          </div>
-          <a class="btn btn-primary btn-lg" href="/kas"><span>Buka buku kas</span><span set:html={ARROW} /></a>
         </div>
       </section>
     </main>
 
-    <footer class="ld-footer">
-      <div class="ld-in flex flex-wrap justify-between gap-2">
-        <span>Kas Terbuka · Kelompok 5 Kewarganegaraan BS1TK-47-REG-02</span>
-        <span>Proyek sosial lanjutan riset Civic Integrity · SDG 16.6</span>
-      </div>
+    <footer class="land-wrap land-footer">
+      <span class="land-fadeout" aria-hidden="true">SALDO AKHIR.</span>
+      <span class="land-owner">Kas Terbuka · Kelompok 5 Kewarganegaraan BS1TK-47-REG-02</span>
+      <span>Proyek sosial lanjutan riset Civic Integrity · SDG 16.6</span>
+      <a class="land-gh" href="/kas">Buka buku kas <span class="land-gh-arrow" set:html={ARROW} /></a>
     </footer>
 
     <script>
-      import { initThemeSwitch } from '../scripts/theme';
-      initThemeSwitch();
+      import '../scripts/landing';
+      import '../scripts/faq';
     </script>
   </body>
 </html>
